@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>물약 연구소 정렬 - 워터 소트 퍼즐 | 쉬는시간 오락실</title>
+<meta name="description" content="시험관 속 색깔 물약을 같은 색끼리 모아 마법 물약을 완성하는 워터 소트 퍼즐. 매번 새로 생성되는 무한 스테이지, 설치 없이 브라우저에서 바로.">
+<meta name="theme-color" content="#140f28">
+<meta property="og:title" content="물약 연구소 정렬">
+<meta property="og:description" content="같은 색 물약을 한 시험관에 모아 완성하는 워터 소트 퍼즐. 무한 스테이지.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%A7%AA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- ── 배경 ─────────────────────────────────────────────── -->
+  <div id="bg" aria-hidden="true">
+    <div class="glow g1"></div>
+    <div class="glow g2"></div>
+    <div class="glow g3"></div>
+    <div class="dust" id="dust"></div>
+    <div class="bench"></div>
+  </div>
+
+  <!-- ── 상단 바 ──────────────────────────────────────────── -->
+  <header id="topbar">
+    <div id="brand"><span class="brandIcon">🧪</span><span class="brandText">물약 연구소 정렬</span></div>
+    <button id="btnMute" class="iconBtn" type="button" aria-label="소리 켜기/끄기" title="소리 켜기/끄기">🔊</button>
+  </header>
+
+  <!-- ── 게임 ─────────────────────────────────────────────── -->
+  <main id="playArea">
+    <div id="hud">
+      <div class="chip"><span class="chipLabel">스테이지</span><b id="hudStage">1</b></div>
+      <div class="chip"><span class="chipLabel">이동</span><b id="hudMoves">0</b></div>
+      <div class="chip"><span class="chipLabel">최고</span><b id="hudBest">-</b></div>
+      <div id="hudColors" class="chip chipSoft"><span class="chipLabel">물약</span><b id="hudColorCount">3</b><span class="chipUnit">색</span></div>
+    </div>
+
+    <div id="boardWrap">
+      <div id="board"></div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <!-- ── 하단 조작 ────────────────────────────────────────── -->
+  <footer id="controls">
+    <button id="btnUndo" class="ctl" type="button">
+      <span class="ctlIcon">↩</span><span class="ctlText">되돌리기</span>
+    </button>
+    <button id="btnAddTube" class="ctl" type="button">
+      <span class="ctlIcon">🧪</span><span class="ctlText">시험관 +1</span>
+    </button>
+    <button id="btnRestart" class="ctl" type="button">
+      <span class="ctlIcon">↻</span><span class="ctlText">다시하기</span>
+    </button>
+    <button id="btnStageSelect" class="ctl" type="button">
+      <span class="ctlIcon">☰</span><span class="ctlText">스테이지</span>
+    </button>
+  </footer>
+
+  <!-- ── 타이틀 ───────────────────────────────────────────── -->
+  <section id="titleScreen" class="screen show">
+    <div class="card titleCard">
+      <div class="titleFlask" aria-hidden="true">
+        <svg viewBox="0 0 120 132" class="flaskSvg">
+          <defs>
+            <linearGradient id="flLiquid" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#d3b4ff"/>
+              <stop offset=".42" stop-color="#8a5cf0"/>
+              <stop offset="1" stop-color="#ff77c2"/>
+            </linearGradient>
+            <linearGradient id="flGlass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="rgba(226,240,255,.55)"/>
+              <stop offset=".55" stop-color="rgba(200,225,255,.22)"/>
+              <stop offset="1" stop-color="rgba(180,210,255,.42)"/>
+            </linearGradient>
+            <clipPath id="flBody">
+              <path d="M49,14 h22 v22 l25,62 a11,11 0 0 1 -10,15 H34 a11,11 0 0 1 -10,-15 l25,-62 z"/>
+            </clipPath>
+          </defs>
+          <g clip-path="url(#flBody)">
+            <rect x="0" y="64" width="120" height="70" fill="url(#flLiquid)"/>
+            <ellipse cx="60" cy="64" rx="50" ry="7" fill="#f0dcff" opacity=".55"/>
+            <circle class="fb fb1" cx="44" cy="104" r="4.2" fill="#fff" opacity=".8"/>
+            <circle class="fb fb2" cx="66" cy="110" r="3" fill="#fff" opacity=".7"/>
+            <circle class="fb fb3" cx="54" cy="98" r="2.4" fill="#fff" opacity=".65"/>
+          </g>
+          <path d="M49,14 h22 v22 l25,62 a11,11 0 0 1 -10,15 H34 a11,11 0 0 1 -10,-15 l25,-62 z"
+                fill="url(#flGlass)" stroke="rgba(226,240,255,.5)" stroke-width="2"/>
+          <rect x="46" y="6" width="28" height="10" rx="3" fill="#c99a63"/>
+          <rect x="46" y="6" width="28" height="4" rx="2" fill="#e3b781" opacity=".8"/>
+          <path d="M56,22 v18" stroke="rgba(255,255,255,.5)" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+        </svg>
+      </div>
+      <p class="kicker">쉬는시간 오락실 · 두뇌 퍼즐</p>
+      <h1>물약 <em>연구소</em><br><span>정렬 퍼즐</span></h1>
+      <p class="titleSub">흩어진 색깔 물약을 시험관마다 같은 색으로 모아<br class="brk"> 마법 물약을 완성하세요.</p>
+      <div class="titleBtns">
+        <button id="btnContinue" class="btn primary" type="button">계속하기</button>
+        <button id="btnNewStart" class="btn" type="button">처음부터</button>
+        <button id="btnTitleStages" class="btn ghost" type="button">스테이지 선택</button>
+      </div>
+      <p class="titleHint">시험관을 톡 눌러 들고, 다른 시험관을 눌러 부으면 됩니다.</p>
+      <p class="titleRec">최고 기록 · 스테이지 <b id="titleBestStage">1</b></p>
+    </div>
+  </section>
+
+  <!-- ── 클리어 ───────────────────────────────────────────── -->
+  <section id="clearScreen" class="screen">
+    <div class="card clearCard">
+      <div class="clearSpark" aria-hidden="true">✦</div>
+      <p class="clearKicker">마법 물약 완성!</p>
+      <h2>스테이지 <b id="clearStage">1</b> 클리어</h2>
+      <div class="clearStats">
+        <div><span>이동</span><b id="clearMoves">0</b></div>
+        <div><span>이 스테이지 최고</span><b id="clearBest">-</b></div>
+      </div>
+      <p id="clearRecordNote" class="recordNote hidden">🏆 최고 기록을 세웠어요!</p>
+      <div class="clearBtns">
+        <button id="btnNext" class="btn primary" type="button">다음 스테이지 →</button>
+        <button id="btnClearReplay" class="btn" type="button">다시 풀기</button>
+        <button id="btnClearSelect" class="btn ghost" type="button">스테이지 선택</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 스테이지 선택 ─────────────────────────────────────── -->
+  <section id="stageScreen" class="screen">
+    <div class="card stageCard">
+      <div class="stageHead">
+        <h2>스테이지 선택</h2>
+        <button id="btnStageClose" class="iconBtn" type="button" aria-label="닫기">✕</button>
+      </div>
+      <p class="stageSub">지난 스테이지는 언제든 다시 풀 수 있어요.</p>
+      <div id="stageGrid" class="stageGrid"></div>
+    </div>
+  </section>
+
+  <!-- ── 비행 시험관 레이어 ─────────────────────────────────── -->
+  <div id="flyLayer" aria-hidden="true"></div>
+  <div id="fxLayer" aria-hidden="true"></div>
+</div>
+
+<script src="game.js"></script>
+<script src="../common/arcade.js" defer></script>
+</body>
+</html>
