@@ -27,3 +27,5 @@ h2{font-size:32px;margin:4px 0 10px;color:#2f5d46}
 #resWhy{font-size:16px;color:#6b7f6b}
 #snd{position:absolute;bottom:10px;right:10px;z-index:4}
 #snd button{font-family:inherit;font-size:15px;border:none;border-radius:12px;padding:6px 12px;background:rgba(255,248,231,.92);color:#2f5d46;cursor:pointer}
+
+.diffs{display:flex;gap:8px;justify-content:center;margin:10px 0 4px}.diffBtn{font-family:inherit;font-size:16px;padding:8px 16px;border-radius:999px;border:3px solid #2f5d46;background:#fff;color:#2f5d46;cursor:pointer}.diffBtn.on{background:#2f5d46;color:#fff}

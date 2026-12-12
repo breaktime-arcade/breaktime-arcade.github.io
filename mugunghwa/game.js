@@ -8,7 +8,14 @@
   const W = 960, H = 560;                 // 논리 해상도
   const START = 80, GOAL = 790;           // 출발선 / 술래 터치선
   const TIME_LIMIT = 60;
-  const KEY_BEST = 'mugunghwa.best', KEY_SOUND = 'mugunghwa.sound';
+  const KEY_BEST = 'mugunghwa.best', KEY_SOUND = 'mugunghwa.sound', KEY_DIFF = 'mugunghwa.diff';
+  const DIFFS = {
+    easy:   { label:'쉬움', syl:0.42, grace:0.30, face:[0.7,1.1], ai:0.82, time:75, fake:0 },
+    normal: { label:'보통', syl:0.33, grace:0.18, face:[0.85,1.6], ai:1.0, time:60, fake:0.08 },
+    hard:   { label:'어려움', syl:0.25, grace:0.10, face:[1.0,1.9], ai:1.14, time:50, fake:0.2 }
+  };
+  let diffKey = store.get(KEY_DIFF,'normal'); if(!DIFFS[diffKey]) diffKey='normal';
+  const D = () => DIFFS[diffKey];
 
   // ===== 저장소 (gonggi 방식) =====
   const store = {
@@ -56,9 +63,30 @@
   function syncMute() { $('mute').textContent = soundOn ? '소리 켬' : '소리 끔'; }
   $('mute').addEventListener('click', () => {
     soundOn = !soundOn; store.set(KEY_SOUND, soundOn ? '1' : '0'); syncMute();
-    if (soundOn) beep(660, 0.08);
+    if (soundOn) beep(660, 0.08); else stopVoice();
   });
   syncMute();
+  // ===== 실제 음성 (브라우저 TTS, 한국어) =====
+  let koVoice = null;
+  function pickVoice(){ try{ const vs=speechSynthesis.getVoices(); koVoice=vs.find(v=>/ko/i.test(v.lang)&&/female|여성|yuna|seoyeon|sunhi/i.test(v.name))||vs.find(v=>/^ko/i.test(v.lang))||null; }catch(e){} }
+  if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
+  function speak(text, rate, pitch){
+    if(!soundOn || !('speechSynthesis' in window)) return;
+    try{
+      speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang='ko-KR'; if(koVoice) u.voice=koVoice;
+      u.rate=rate||1; u.pitch=pitch||1.25; u.volume=1;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function chantVoice(){
+    // 외침 길이에 맞춰 속도 조절: 음절 10개 × sylSpeed 초 안에 끝나게
+    const dur=SYL.length*sylSpeed;
+    const rate=Math.max(0.65, Math.min(2.4, 2.6/dur));
+    speak('무궁화꽃이 피었습니다', rate, 1.3);
+  }
+  function stopVoice(){ try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){} }
 
   // ===== 상태 =====
   let state = 'menu';            // menu | play | over
@@ -79,7 +107,7 @@
       mk('지훈', 140, '#69db7c', '⚽', false, 0.80)
     ];
     elapsed = 0; syl = 0; phase = 'chant'; sylTimer = 0;
-    sylSpeed = Math.max(0.20, 0.34 - level * 0.02);
+    sylSpeed = Math.max(0.16, D().syl - level * 0.015);
     holding = false;
     hudBest.textContent = best ? best.toFixed(1) + '초' : '-';
     $('best').textContent = best ? '🏆 최고 기록 ' + best.toFixed(1) + '초' : '';
@@ -178,11 +206,11 @@
     if (r.isPlayer) {
       caughtFlash = 1;
       chantEl.textContent = '👀 걸렸다!';
-      beep(180, 0.25, 'sawtooth', 0.07);
+      beep(180, 0.25, 'sawtooth', 0.07); speak('걸렸다!', 1.15, 1.35);
     }
   }
   function gameOver(won) {
-    state = 'over'; holding = false;
+    state = 'over'; holding = false; stopVoice();
     hud.classList.add('hide'); chantEl.classList.add('hide'); runBtn.classList.add('hide');
     const me = runners[0];
     $('resTitle').textContent = won ? '🎉 술래 터치! 승리!' : '🔔 쉬는시간 끝!';
@@ -203,7 +231,7 @@
     $('title').classList.add('hide'); $('result').classList.add('hide');
     hud.classList.remove('hide'); chantEl.classList.remove('hide'); runBtn.classList.remove('hide');
     chantEl.textContent = '무…';
-    beep(660, 0.1);
+    chantVoice();
   }
 
   function step(ts) {
@@ -213,17 +241,19 @@
 
     if (state === 'play') {
       elapsed += dt;
-      hudTime.textContent = Math.max(0, Math.ceil(TIME_LIMIT - elapsed));
+      hudTime.textContent = Math.max(0, Math.ceil(D().time - elapsed));
       const me = runners[0];
       hudRank.textContent = 1 + runners.filter(r => !r.isPlayer && r.pos > me.pos).length;
-      if (elapsed >= TIME_LIMIT) gameOver(false);
+      if (elapsed >= D().time) gameOver(false);
 
       if (phase === 'chant') {
         sylTimer += dt;
         if (sylTimer >= sylSpeed) {
           sylTimer = 0; syl++; beep(520 + syl * 35, 0.06);
-          if (syl >= SYL.length) {
-            phase = 'face'; faceTimer = 0; faceDur = 0.85 + Math.random() * 0.75;
+          const fakeTurn = syl >= 6 && syl < SYL.length && Math.random() < D().fake * 0.25;
+          if (syl >= SYL.length || fakeTurn) {
+            phase = 'face'; faceTimer = 0; faceDur = D().face[0] + Math.random() * (D().face[1]-D().face[0]);
+            stopVoice();
             chantEl.textContent = '👀 무궁화꽃이 피었습니다!';
             beep(990, 0.16, 'square', 0.06);
           } else {
@@ -232,10 +262,11 @@
         }
       } else { // face: 돌아본 상태. 0.16초의 반응 여유 뒤에 움직이면 걸림
         faceTimer += dt;
-        if (faceTimer > 0.16) runners.forEach(r => { if (!r.finished && r.vel > 42) caught(r); });
+        if (faceTimer > D().grace) runners.forEach(r => { if (!r.finished && r.vel > 42) caught(r); });
         if (faceTimer >= faceDur) {
           phase = 'chant'; syl = 0; sylTimer = 0;
-          sylSpeed = Math.max(0.17, (0.34 - level * 0.02) - Math.random() * 0.07);
+          sylSpeed = Math.max(0.15, (D().syl - level * 0.015) - Math.random() * 0.06);
+          chantVoice();
           chantEl.textContent = '무…';
         }
       }
@@ -253,7 +284,7 @@
           }
           want = r.aiHold;
         }
-        const maxVel = want ? 150 * r.skill + 35 : 150;
+        const maxVel = want ? (150 * r.skill + 35) * (r.isPlayer ? 1 : D().ai) : 150;
         r.vel = Math.max(0, Math.min(maxVel, r.vel + (want ? 520 : -900) * dt));
         r.pos += r.vel * dt;
         if (r.pos >= GOAL) { r.pos = GOAL; finish(r); }
@@ -283,6 +314,16 @@
     $('result').classList.add('hide'); $('title').classList.remove('hide');
   });
 
+  // 난이도 선택
+  function syncDiff(){
+    document.querySelectorAll('.diffBtn').forEach(b=>b.classList.toggle('on', b.dataset.diff===diffKey));
+    const el=$('diffDesc'); if(el) el.textContent = diffKey==='easy' ? '천천히 외치고, 멈출 여유가 많아요 · 75초' : diffKey==='hard' ? '빠르게 외치고, 가짜로 돌아보기도 해요 · 50초' : '기본 속도예요 · 60초';
+  }
+  document.querySelectorAll('.diffBtn').forEach(b=>b.addEventListener('click',()=>{
+    diffKey=b.dataset.diff; store.set(KEY_DIFF,diffKey); level=1; syncDiff(); reset();
+    speak(D().label, 1.1, 1.3);
+  }));
+  syncDiff();
   reset();
   requestAnimationFrame(step);
 })();
