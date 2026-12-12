@@ -340,7 +340,6 @@
   }
   document.querySelectorAll('.diffBtn').forEach(b=>b.addEventListener('click',()=>{
     diffKey=b.dataset.diff; store.set(KEY_DIFF,diffKey); level=1; syncDiff(); reset();
-    speak(D().label, 1.1, 1.3);
   }));
   syncDiff();
   reset();
