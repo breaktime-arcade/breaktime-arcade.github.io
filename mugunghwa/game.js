@@ -14,7 +14,6 @@
     normal: { label:'보통', syl:0.33, grace:0.18, face:[0.85,1.6], ai:1.0, time:60, fake:0.08 },
     hard:   { label:'어려움', syl:0.25, grace:0.10, face:[1.0,1.9], ai:1.14, time:50, fake:0.2 }
   };
-  let diffKey = store.get(KEY_DIFF,'normal'); if(!DIFFS[diffKey]) diffKey='normal';
   const D = () => DIFFS[diffKey];
 
   // ===== 저장소 (gonggi 방식) =====
@@ -23,6 +22,7 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 무시 */ } }
   };
   let soundOn = store.get(KEY_SOUND, '1') === '1';
+  let diffKey = store.get(KEY_DIFF, 'normal'); if (!DIFFS[diffKey]) diffKey = 'normal';
   let best = parseFloat(store.get(KEY_BEST, '')) || null;
 
   // ===== 요소 =====
