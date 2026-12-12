@@ -10,9 +10,9 @@
   const TIME_LIMIT = 60;
   const KEY_BEST = 'mugunghwa.best', KEY_SOUND = 'mugunghwa.sound', KEY_DIFF = 'mugunghwa.diff';
   const DIFFS = {
-    easy:   { label:'쉬움', syl:0.42, grace:0.30, face:[0.7,1.1], ai:0.82, time:75, fake:0 },
-    normal: { label:'보통', syl:0.33, grace:0.18, face:[0.85,1.6], ai:1.0, time:60, fake:0.08 },
-    hard:   { label:'어려움', syl:0.25, grace:0.10, face:[1.0,1.9], ai:1.14, time:50, fake:0.2 }
+    easy:   { label:'쉬움', syl:0.38, grace:0.25, face:[0.8,1.3], ai:0.88, time:70, fake:0.05 },
+    normal: { label:'보통', syl:0.27, grace:0.13, face:[1.0,1.8], ai:1.08, time:55, fake:0.15 },
+    hard:   { label:'어려움', syl:0.20, grace:0.07, face:[1.2,2.2], ai:1.22, time:45, fake:0.35 }
   };
   const D = () => DIFFS[diffKey];
 
@@ -299,7 +299,7 @@
           r.aiThink -= dt;
           if (r.aiThink <= 0) {
             r.aiThink = 0.08 + Math.random() * 0.14;
-            r.aiHold = phase === 'chant' ? Math.random() < r.skill + 0.18 : Math.random() < 0.05;
+            r.aiHold = phase === 'chant' ? Math.random() < r.skill + 0.18 : Math.random() < 0.03;
           }
           want = r.aiHold;
         }
@@ -336,7 +336,7 @@
   // 난이도 선택
   function syncDiff(){
     document.querySelectorAll('.diffBtn').forEach(b=>b.classList.toggle('on', b.dataset.diff===diffKey));
-    const el=$('diffDesc'); if(el) el.textContent = diffKey==='easy' ? '천천히 외치고, 멈출 여유가 많아요 · 75초' : diffKey==='hard' ? '빠르게 외치고, 가짜로 돌아보기도 해요 · 50초' : '기본 속도예요 · 60초';
+    const el=$('diffDesc'); if(el) el.textContent = diffKey==='easy' ? '천천히 외치고, 멈출 여유가 많아요 · 70초' : diffKey==='hard' ? '아주 빠르게 외치고, 가짜로 자주 돌아봐요 · 45초' : '빠르게 외쳐요 · 55초';
   }
   document.querySelectorAll('.diffBtn').forEach(b=>b.addEventListener('click',()=>{
     diffKey=b.dataset.diff; store.set(KEY_DIFF,diffKey); level=1; syncDiff(); reset();
