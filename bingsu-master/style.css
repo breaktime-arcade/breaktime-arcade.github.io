@@ -50,7 +50,7 @@ html, body {
   left: 0; right: 0;
   height: 44px;
   display: flex; align-items: flex-start; justify-content: space-between;
-  padding: 0 10px 0 78px;           /* 왼쪽 78px: arcade.js [⛶][🕹] 독 자리 */
+  padding: 0 10px 0 86px;           /* 왼쪽 86px: arcade.js [⛶][🕹] 독(8+34+6+34) 자리 */
   pointer-events: none;
   z-index: 20;
 }
@@ -337,7 +337,7 @@ kbd {
 /* ── 모바일 ──────────────────────────────────────────────────────────── */
 @media (max-width: 480px) {
   .screen { align-items: flex-end; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
-  #hud { padding-left: 74px; padding-right: 8px; height: 42px; }
+  #hud { padding-left: 86px; padding-right: 8px; height: 42px; }   /* 86px: arcade.js [⛶][🕹] 독(8+34+6+34) 자리 */
   .chip { height: 34px; padding: 0 10px; font-size: 13px; }
   .chip b { font-size: 16.5px; }
   #chipBest { display: none; }
