@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>빙수 마스터 - 타이밍 토핑 쌓기 3D 게임 | 쉬는시간 오락실</title>
+<meta name="description" content="여름 디저트 빙수를 높이높이 쌓아라! 좌우로 움직이는 토핑을 타이밍 맞춰 떨어뜨려 최고 층수에 도전하는 원터치 3D 아케이드 게임. 설치 없이 브라우저에서 바로.">
+<meta name="theme-color" content="#8ec9e8">
+<meta property="og:title" content="빙수 마스터 - 타이밍 토핑 쌓기">
+<meta property="og:description" content="우유얼음부터 체리까지, 토핑을 타이밍 맞춰 쌓아 여름 빙수 탑을 완성하세요. 3D 원터치 아케이드.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8D%A7%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="빙수 마스터 3D 게임 화면"></canvas>
+
+  <!-- ── HUD ─────────────────────────────────────────────── -->
+  <div id="hud">
+    <div class="hudChips">
+      <div class="chip" id="chipLayers"><span class="ico">🧊</span><b id="hudLayers">0</b><span class="unit">층</span></div>
+      <div class="chip" id="chipScore"><span class="ico">⭐</span><b id="hudScore">0</b></div>
+      <div class="chip soft" id="chipBest"><span class="lbl">최고</span><b id="hudBest">-</b></div>
+    </div>
+    <button id="btnSound" class="iconBtn" type="button" aria-label="소리 켜기/끄기" title="소리 켜기/끄기">🔊</button>
+  </div>
+
+  <div id="combo" class="hidden"><span class="comboTxt">COMBO</span><b id="comboNum">2</b></div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="dropHint"><span>탭해서 떨어뜨리기</span></div>
+
+  <!-- ── 타이틀 ───────────────────────────────────────────── -->
+  <section id="titleScreen" class="screen show">
+    <div class="card titleCard">
+      <div class="titleBadge" aria-hidden="true">🍧</div>
+      <p class="kicker">쉬는시간 오락실 · 아케이드</p>
+      <h1>빙수 <em>마스터</em></h1>
+      <p class="sub">좌우로 흔들리는 토핑을 타이밍 맞춰 떨어뜨려<br class="brk"> 여름 디저트 탑을 쌓아 올리세요.</p>
+      <button id="btnStart" class="btn primary" type="button">바로 시작</button>
+      <p class="bestLine">최고 기록 <b id="titleBest">아직 없음</b></p>
+      <p class="keyHint">탭 · 클릭 · <kbd>Space</kbd></p>
+    </div>
+  </section>
+
+  <!-- ── 게임 오버 ─────────────────────────────────────────── -->
+  <section id="overScreen" class="screen">
+    <div class="card overCard">
+      <p class="kicker">오늘의 빙수</p>
+      <h2 class="goTitle"><b id="goLayers">0</b>층 완성</h2>
+      <div class="rankWrap"><span class="rankIco">🏅</span><span id="goRank">수습 알바</span></div>
+      <div class="stats">
+        <div><span>점수</span><b id="goScore">0</b></div>
+        <div><span>최고 층</span><b id="goBestLayers">-</b></div>
+        <div><span>최고 점수</span><b id="goBestScore">-</b></div>
+      </div>
+      <p id="goNew" class="newRecord hidden">🏆 최고 기록을 세웠어요!</p>
+      <div class="btnRow">
+        <button id="btnRetry" class="btn primary" type="button">다시 도전</button>
+        <button id="btnHome" class="btn ghost" type="button">타이틀</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="loading"><div class="loadCard"><span class="loadIco">🍧</span><span class="loadTxt">빙수 준비 중…</span></div></div>
+  <div id="glFail" class="hidden"><div class="loadCard"><span class="loadIco">🥲</span><span class="loadTxt">이 브라우저에서는 3D 화면을 열 수 없어요.<br>다른 브라우저에서 다시 시도해 주세요.</span></div></div>
+  <div id="ctxLost" class="hidden"><div class="loadCard"><span class="loadIco">❄️</span><span class="loadTxt">그래픽을 다시 준비하는 중…</span></div></div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="game.js"></script>
+<script src="../common/arcade.js" defer></script>
+</body>
+</html>

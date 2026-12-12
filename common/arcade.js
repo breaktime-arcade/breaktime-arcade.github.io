@@ -36,7 +36,7 @@
     'cake-half': 'entry/cake-half', 'reaction': 'entry/reaction', 'one-second-ago': 'entry/one-second-ago',
     'jjokji': 'entry/jjokji', 'ddaeng-shutter': 'entry/ddaeng-shutter',
     'rhythm-echo-class': 'entry/rhythm-echo-class', 'bunsik-merge-defense': 'entry/bunsik-merge-defense',
-    'potion-sort': 'entry/potion-sort', 'mugunghwa': 'entry/mugunghwa'
+    'potion-sort': 'entry/potion-sort', 'mugunghwa': 'entry/mugunghwa', 'bingsu-master': 'entry/bingsu-master'
   };
 
   // 4) 백그라운드 소리 정지 ----------------------------------------------
