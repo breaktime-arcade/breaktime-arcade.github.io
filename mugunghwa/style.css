@@ -1,0 +1,29 @@
+/* 무궁화꽃이 피었습니다 - 쉬는시간 오락실 */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#87ceeb;overflow:hidden;font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;word-break:keep-all}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+canvas{display:block;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);touch-action:none;background:linear-gradient(#8fd3f4 0 55%,#7ec850 55% 100%)}
+.hide{display:none!important}
+#hud{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:4}
+.chip{background:rgba(255,248,231,.95);border:3px solid #2f5d46;border-radius:999px;padding:5px 14px;font-size:17px;color:#2f5d46;box-shadow:0 3px 0 rgba(0,0,0,.18);white-space:nowrap}
+#chant{position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:4;font-size:clamp(24px,5.5vw,42px);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);letter-spacing:3px;white-space:nowrap;pointer-events:none}
+#runBtn{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:4;font-family:inherit;font-size:24px;padding:16px 42px;border:none;border-radius:999px;background:#2fbf71;color:#fff;box-shadow:0 6px 0 #1e8a4c;cursor:pointer;touch-action:none}
+#runBtn:active{transform:translateX(-50%) translateY(4px);box-shadow:0 2px 0 #1e8a4c}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,40,25,.45);z-index:5;padding:14px}
+.card{background:#fff8e7;border:5px solid #2f5d46;border-radius:22px;padding:20px 26px;max-width:min(520px,92vw);max-height:92vh;overflow:auto;text-align:center;color:#33402e;box-shadow:0 10px 0 #1d3d2c}
+.sub{font-size:15px;color:#7a9a7e}
+h1{font-size:48px;line-height:1.12;margin:4px 0 10px;color:#d6336c;letter-spacing:2px}
+h2{font-size:32px;margin:4px 0 10px;color:#2f5d46}
+.rules{text-align:left;margin:0 0 10px;padding-left:20px;font-size:17px;line-height:1.6}
+.rules b{color:#c0392b}
+.how{font-size:15px;color:#6b7f6b;margin-bottom:12px}
+.btn{font-family:inherit;font-size:22px;padding:12px 26px;border:none;border-radius:14px;margin:6px;cursor:pointer;background:#ff5d8f;color:#fff;box-shadow:0 5px 0 #c94566}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c94566}
+.btn.plain{background:#e8e0cc;color:#6b7f6b;box-shadow:0 5px 0 #c9bc98}
+.best{font-size:15px;color:#7a9a7e;margin-top:8px}
+#resList{margin:8px 0 12px;font-size:18px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-bottom:2px dashed #cfe3cf}
+.row.me{background:#ffe3ee;border-radius:10px}
+#resWhy{font-size:16px;color:#6b7f6b}
+#snd{position:absolute;bottom:10px;right:10px;z-index:4}
+#snd button{font-family:inherit;font-size:15px;border:none;border-radius:12px;padding:6px 12px;background:rgba(255,248,231,.92);color:#2f5d46;cursor:pointer}
