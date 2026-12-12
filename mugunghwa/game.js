@@ -80,18 +80,43 @@
       speechSynthesis.speak(u);
     }catch(e){}
   }
-  function chantVoice(){
-    // 외침 길이에 맞춰 속도 조절: 음절 10개 × sylSpeed 초 안에 끝나게
-    const dur=SYL.length*sylSpeed;
-    const rate=Math.max(0.65, Math.min(2.4, 2.6/dur));
-    speak('무궁화꽃이 피었습니다', rate, 1.3);
+  // 음절 하나를 말하고, 말이 끝나면 다음 음절로 넘어간다 (음성·글자 동기화)
+  function speakSyl(){
+    if(!soundOn || !('speechSynthesis' in window)) return;
+    try{
+      const u=new SpeechSynthesisUtterance(SYL[syl]);
+      u.lang='ko-KR'; if(koVoice) u.voice=koVoice;
+      u.rate=Math.max(0.7, Math.min(2.3, 0.40/sylSpeed));
+      u.pitch=1.25 + syl*0.02; u.volume=1;
+      const seq=chantSeq;
+      u.onend=()=>{ if(seq===chantSeq && state==='play' && phase==='chant') advanceSyl(); };
+      u.onerror=()=>{ if(seq===chantSeq && state==='play' && phase==='chant') advanceSyl(); };
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function showSyl(){ chantEl.textContent = SYL.slice(0, syl+1).join(' ') + '…'; }
+  function startChant(){
+    phase='chant'; syl=0; sylTimer=0; chantSeq++;
+    sylSpeed = Math.max(0.15, (D().syl - level*0.015) - Math.random()*0.05);
+    stopVoice(); showSyl(); speakSyl();
+  }
+  function advanceSyl(){
+    sylTimer=0; syl++;
+    const fakeTurn = syl>=6 && syl<SYL.length && Math.random() < D().fake*0.25;
+    if(syl>=SYL.length || fakeTurn){
+      phase='face'; faceTimer=0;
+      faceDur = D().face[0] + Math.random()*(D().face[1]-D().face[0]);
+      chantSeq++; stopVoice();
+      chantEl.textContent='👀 무궁화꽃이 피었습니다!';
+      beep(990,0.16,'square',0.06);
+    } else { showSyl(); speakSyl(); }
   }
   function stopVoice(){ try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){} }
 
   // ===== 상태 =====
   let state = 'menu';            // menu | play | over
   let phase = 'chant';           // chant(외치는 중) | face(돌아봄)
-  let syl = 0, sylTimer = 0, sylSpeed = 0.32, faceTimer = 0, faceDur = 1.1;
+  let syl = 0, sylTimer = 0, sylSpeed = 0.32, faceTimer = 0, faceDur = 1.1, chantSeq = 0;
   let elapsed = 0, holding = false, level = 1, caughtFlash = 0, lastT = 0;
   let runners = [];
 
@@ -210,7 +235,7 @@
     }
   }
   function gameOver(won) {
-    state = 'over'; holding = false; stopVoice();
+    state = 'over'; holding = false; chantSeq++; stopVoice();
     hud.classList.add('hide'); chantEl.classList.add('hide'); runBtn.classList.add('hide');
     const me = runners[0];
     $('resTitle').textContent = won ? '🎉 술래 터치! 승리!' : '🔔 쉬는시간 끝!';
@@ -230,8 +255,7 @@
     state = 'play';
     $('title').classList.add('hide'); $('result').classList.add('hide');
     hud.classList.remove('hide'); chantEl.classList.remove('hide'); runBtn.classList.remove('hide');
-    chantEl.textContent = '무…';
-    chantVoice();
+    startChant();
   }
 
   function step(ts) {
@@ -247,28 +271,14 @@
       if (elapsed >= D().time) gameOver(false);
 
       if (phase === 'chant') {
+        // 음성이 켜져 있으면 음절 음성이 끝날 때 넘어가고, 타이머는 안전장치로만 쓴다
         sylTimer += dt;
-        if (sylTimer >= sylSpeed) {
-          sylTimer = 0; syl++; beep(520 + syl * 35, 0.06);
-          const fakeTurn = syl >= 6 && syl < SYL.length && Math.random() < D().fake * 0.25;
-          if (syl >= SYL.length || fakeTurn) {
-            phase = 'face'; faceTimer = 0; faceDur = D().face[0] + Math.random() * (D().face[1]-D().face[0]);
-            stopVoice();
-            chantEl.textContent = '👀 무궁화꽃이 피었습니다!';
-            beep(990, 0.16, 'square', 0.06);
-          } else {
-            chantEl.textContent = SYL.slice(0, syl + 1).join(' ') + '…';
-          }
-        }
+        const voiceMode = soundOn && ('speechSynthesis' in window);
+        if (sylTimer >= (voiceMode ? sylSpeed*2.6 : sylSpeed)) advanceSyl();
       } else { // face: 돌아본 상태. 0.16초의 반응 여유 뒤에 움직이면 걸림
         faceTimer += dt;
         if (faceTimer > D().grace) runners.forEach(r => { if (!r.finished && r.vel > 42) caught(r); });
-        if (faceTimer >= faceDur) {
-          phase = 'chant'; syl = 0; sylTimer = 0;
-          sylSpeed = Math.max(0.15, (D().syl - level * 0.015) - Math.random() * 0.06);
-          chantVoice();
-          chantEl.textContent = '무…';
-        }
+        if (faceTimer >= faceDur) startChant();
       }
 
       runners.forEach(r => {
