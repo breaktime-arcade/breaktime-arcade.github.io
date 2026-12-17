@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>레어 픽 퀴즈 - 남들이 안 떠올린 희귀 정답 찾기 | 쉬는시간 오락실</title>
+<meta name="description" content="25초 안에 주제에 맞는 답을 하나! 남들이 잘 떠올리지 않는 희귀한 답일수록 높은 점수를 받는 7라운드 단어 연상 퀴즈. 설치 없이 브라우저에서 바로.">
+<meta name="theme-color" content="#071029">
+<meta property="og:title" content="레어 픽 퀴즈 - 남들과 겹치지 않는 희귀 정답 찾기">
+<meta property="og:description" content="흔한 답은 10점, 의외의 답은 100점! 25초 안에 남들이 못 떠올리는 희귀한 답을 찾아라. 7라운드 퀴즈.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%90%8B%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="start">
+  <div class="bg" aria-hidden="true">
+    <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
+    <div class="bubbles" id="bubbles"></div>
+  </div>
+
+  <header id="hud">
+    <div class="hudLeft"><span class="chipScore"><span class="ico">🐋</span><b id="hudScore">0</b><small>점</small></span></div>
+    <div class="hudRight">
+      <span class="roundTag" id="hudRound">1 / 7</span>
+      <button id="btnSound" class="iconBtn" type="button" aria-label="소리 켜기/끄기" title="소리 켜기/끄기">🔊</button>
+    </div>
+  </header>
+
+  <!-- ── 타이틀 ─────────────────────────────────────────────── -->
+  <section id="screenStart" class="screen show">
+    <div class="startBox">
+      <p class="kicker">쉬는시간 오락실 · 퀴즈</p>
+      <h1 class="logo"><span class="logoEmo">🐋</span> 레어 <em>픽</em> 퀴즈</h1>
+      <p class="lead">25초 안에 주제에 맞는 답을 하나!<br><b>남들이 안 떠올리는 희귀한 답</b>일수록 점수가 높아요.</p>
+      <div class="tierRow" aria-label="등급표">
+        <span class="tierChip tp">🦐 플랑크톤 <b>10</b></span>
+        <span class="tierChip tr">🐟 레어 <b>60</b></span>
+        <span class="tierChip td">🦈 딥컷 <b>85</b></span>
+        <span class="tierChip tk">🐋 크릴리언 <b>100</b></span>
+      </div>
+      <div class="btnRow">
+        <button id="btnDaily" class="btn primary" type="button">📅 오늘의 챌린지</button>
+        <button id="btnFree" class="btn" type="button">🎲 자유 연습</button>
+      </div>
+      <p class="bestLine">최고 기록 <b id="startBest">아직 없음</b><span class="dot">·</span><span id="todayTag"></span></p>
+    </div>
+  </section>
+
+  <!-- ── 플레이 ─────────────────────────────────────────────── -->
+  <section id="screenPlay" class="screen hidden">
+    <div class="playBox">
+      <div class="timerRow">
+        <div class="timerTrack"><div id="timerBar"></div></div>
+        <span id="timerNum">25</span>
+      </div>
+
+      <div class="qCard">
+        <div class="qTop"><span class="qCat" id="qCat">음식</span><span class="qRound" id="qRound">라운드 1 / 7</span></div>
+        <h2 class="qText" id="qText">주제</h2>
+      </div>
+
+      <form id="answerForm" class="answerRow" autocomplete="off" novalidate>
+        <input id="answerInput" type="text" maxlength="16" placeholder="답을 입력하세요" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="정답 입력">
+        <button id="btnSubmit" class="btn primary" type="submit">제출</button>
+      </form>
+      <p class="hintLine" id="hintLine">흔한 답은 10점 · 의외의 답은 100점!</p>
+
+      <div id="revealCard" class="revealCard hidden">
+        <div class="rvTop">
+          <div class="rvBadge" id="rvBadge">🦐</div>
+          <div class="rvTxt">
+            <div class="rvTier" id="rvTier">플랑크톤</div>
+            <div class="rvAns" id="rvAns">사과</div>
+          </div>
+          <div class="rvPts"><b id="rvPts">+10</b><small>점</small></div>
+        </div>
+        <p class="rvDesc" id="rvDesc"></p>
+        <p class="rvMore" id="rvMore"></p>
+        <button id="btnNext" class="btn primary nextBtn" type="button">다음 라운드 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 결과 ───────────────────────────────────────────────── -->
+  <section id="screenResult" class="screen hidden">
+    <div class="resBox">
+      <p class="kicker" id="resKicker">오늘의 챌린지 완료</p>
+      <h2 class="resRank" id="resRank">딥컷 탐험가</h2>
+      <div class="resScore"><b id="resScore">0</b><span>/ 700점</span></div>
+      <p class="newBest hidden" id="resNew">🏆 최고 기록을 세웠어요!</p>
+      <div class="emojiRow" id="resEmoji" aria-label="라운드별 등급 이모지"></div>
+      <div class="resList" id="resList"></div>
+      <div class="btnRow resBtns">
+        <button id="btnCopy" class="btn primary" type="button">📋 결과 복사</button>
+        <button id="btnRetry" class="btn" type="button">🔁 같은 문제 다시</button>
+        <button id="btnNew" class="btn" type="button">🎲 새 문제로</button>
+      </div>
+      <p class="bestLine">최고 기록 <b id="resBest">0점</b></p>
+    </div>
+  </section>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="questions.js"></script>
+<script src="game.js"></script>
+<script src="../common/arcade.js" defer></script>
+</body>
+</html>

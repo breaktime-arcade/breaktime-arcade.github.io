@@ -37,7 +37,8 @@
     'jjokji': 'entry/jjokji', 'ddaeng-shutter': 'entry/ddaeng-shutter',
     'rhythm-echo-class': 'entry/rhythm-echo-class', 'bunsik-merge-defense': 'entry/bunsik-merge-defense',
     'potion-sort': 'entry/potion-sort', 'mugunghwa': 'entry/mugunghwa', 'bingsu-master': 'entry/bingsu-master',
-    'rumble-front': 'entry/rumble-front'
+    'rumble-front': 'entry/rumble-front',
+    'rare-pick-quiz': 'entry/rare-pick-quiz'
   };
 
   // 4) 백그라운드 소리 정지 ----------------------------------------------
