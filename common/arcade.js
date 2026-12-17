@@ -113,9 +113,10 @@
 
   var css = '' +
     '.ar-dock{position:fixed;' + (MID ? 'top:50%;transform:translateY(-50%);' : V + ':8px;') + H + ':' + (MID ? '4px' : '8px') + ';z-index:2147483000;display:flex;gap:6px;flex-direction:' + (MID ? 'column' : (H === 'right' ? 'row-reverse' : 'row')) + ';pointer-events:none}' +
-    '.ar-btn{pointer-events:auto;width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;' +
-    'background:rgba(20,16,40,.55);color:#fff;font:700 16px/1 sans-serif;text-decoration:none;opacity:.6;transition:opacity .2s,transform .1s;' +
-    'box-shadow:0 2px 6px rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent}' +
+    '.ar-btn{pointer-events:auto;box-sizing:border-box;width:34px;height:34px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;' +
+    'background:rgba(18,14,38,.72);color:#fff;font:700 16px/1 sans-serif;text-decoration:none;opacity:.88;transition:opacity .2s,transform .1s;' +
+    'border:1px solid rgba(255,255,255,.45);text-shadow:0 1px 2px rgba(0,0,0,.6);' +
+    'box-shadow:0 2px 8px rgba(0,0,0,.42);-webkit-tap-highlight-color:transparent}' +
     '.ar-btn:hover,.ar-btn:focus{opacity:1;outline:none}.ar-btn:active{transform:scale(.92)}' +
     '.ar-bar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483001;display:flex;align-items:center;gap:8px;max-width:calc(100% - 20px);' +
     'background:#2b2140;color:#fff;border-radius:999px;padding:6px 6px 6px 14px;font:700 13px/1.3 "Noto Sans KR",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);animation:arIn .4s ease}' +
@@ -131,21 +132,29 @@
     var dock = document.createElement('div'); dock.className = 'ar-dock';
 
     // 1) 전체화면 버튼
+    //    요소 전체화면 API가 아예 없는 브라우저(아이폰 사파리 등)에서는 버튼을 숨기지 않고
+    //    "새 탭에서 크게 보기"로 대신 연다. iframe 에 allowfullscreen 이 빠졌거나 브라우저가
+    //    요청을 거절한 경우에도 같은 방식으로 넘어간다.
     var root = document.documentElement;
-    var fsOk = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+    var fsOk = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(root.requestFullscreen || root.webkitRequestFullscreen);
     var isFs = function () { return !!(document.fullscreenElement || document.webkitFullscreenElement); };
-    if (fsOk && opt('fs', 'on') !== 'off') {
+    var openBig = function () { try { var w = window.open(location.href, '_blank'); if (w) { try { w.opener = null; } catch (e2) {} } else location.href = location.href; } catch (e1) {} };
+    if (opt('fs', 'on') !== 'off') {
       var fb = document.createElement('button');
-      fb.className = 'ar-btn'; fb.type = 'button'; fb.title = '전체화면'; fb.setAttribute('aria-label', '전체화면'); fb.textContent = '⛶';
+      fb.className = 'ar-btn'; fb.type = 'button'; fb.title = fsOk ? '전체화면' : '새 탭에서 크게 보기'; fb.setAttribute('aria-label', fb.title); fb.textContent = '⛶';
       fb.addEventListener('click', function (e) {
         e.stopPropagation();
+        if (!fsOk) { openBig(); return; }
         try {
-          if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-          else (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
-        } catch (err) {}
+          if (isFs()) { var pe = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (pe && pe.catch) pe.catch(function () {}); }
+          else {
+            var pq = (root.requestFullscreen || root.webkitRequestFullscreen).call(root, { navigationUI: 'hide' });
+            if (pq && pq.catch) pq.catch(openBig);
+          }
+        } catch (err) { openBig(); }
       });
       ['pointerdown', 'mousedown', 'touchstart'].forEach(function (ev) { fb.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
-      var sync = function () { fb.textContent = isFs() ? '✕' : '⛶'; fb.title = isFs() ? '전체화면 끄기' : '전체화면'; };
+      var sync = function () { if (!fsOk) return; fb.textContent = isFs() ? '✕' : '⛶'; fb.title = isFs() ? '전체화면 끄기' : '전체화면'; };
       document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync);
       dock.appendChild(fb);
     }
