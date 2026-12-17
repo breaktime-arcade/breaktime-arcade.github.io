@@ -384,16 +384,18 @@ button { cursor: pointer; }
 
 /* ── 작은 화면(16:9 iframe 모바일) 보정 ─────────────────── */
 @media (max-height: 300px) {
-  .screen { padding-top: 40px; padding-bottom: 6px; justify-content: flex-start; }
+  .screen { padding-top: 34px; padding-bottom: 4px; justify-content: flex-start; }
   #screenStart { justify-content: center; }
-  .startBox { gap: 3px; }
-  .tierRow { gap: 3px; }
+  .startBox { gap: 2px; }
+  .tierRow { gap: 2px; }
+  .tierChip { padding: .12em .55em; }
   .playBox { margin-top: .1rem; margin-bottom: auto; }
   .resBox { margin-top: 0; }
   .btn { min-height: 34px; }
   #answerInput { height: 34px; }
-  .logo { font-size: clamp(18px, 2.3rem, 30px); }
-  .lead { line-height: 1.4; }
+  .logo { font-size: clamp(18px, 2.05rem, 26px); }
+  .lead { line-height: 1.35; }
+  .bestLine { font-size: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
