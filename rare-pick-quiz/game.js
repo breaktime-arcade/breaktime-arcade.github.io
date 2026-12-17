@@ -94,6 +94,7 @@
     return {
       unlock: get,
       setOn: function (v) { on = !!v; },
+      isOn: function () { return on; },
       click: function () { tone(620, 0.06, 'triangle', 0.12); },
       tick: function () { tone(880, 0.05, 'square', 0.05); },
       start: function () { tone(523, 0.09, 'triangle', 0.12); tone(659, 0.09, 'triangle', 0.12, 0.08); tone(784, 0.14, 'triangle', 0.12, 0.16); },
