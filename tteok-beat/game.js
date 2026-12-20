@@ -616,6 +616,7 @@
     app.classList.toggle('fever', fever);
     comboEl.classList.toggle('fever', fever);
     if (fever) {
+      if (stats) stats.fevers++;
       AU.sfx('fever');
       var c = centerXY();
       burst(c.x, c.y, 26, { colors: ['#ffd23f', '#ff5fa2', '#6ee7ff', '#ffffff'], speed: 260, life: .7, shape: 'star', size: 8 });
