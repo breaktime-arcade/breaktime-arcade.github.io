@@ -106,7 +106,7 @@
   /* ── 화면 크기에 맞춘 글자 크기 ────────────────────────── */
   function fit() {
     var w = window.innerWidth || 360, h = window.innerHeight || 203;
-    var f = Math.max(7.5, Math.min(16, Math.min(h / 27, w / 30)));
+    var f = Math.max(7.5, Math.min(20, Math.min(h / 27, w / 30)));
     document.documentElement.style.fontSize = f.toFixed(2) + 'px';
     resizeFx();
   }
