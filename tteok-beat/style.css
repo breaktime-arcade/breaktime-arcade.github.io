@@ -487,6 +487,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 @media (max-height: 300px) {
   .resShare { display: none; }
+  #screenResult { align-items: flex-start; padding-top: 5.6rem; }
 }
 
 /* ── 일시정지 오버레이 ─────────────────────────────────── */
