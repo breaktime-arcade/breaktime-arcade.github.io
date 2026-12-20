@@ -1092,6 +1092,9 @@
 
   /* ── 테스트용(주소에 ?tbdebug=1 이 있을 때만) ───────────── */
   if (/[?&]tbdebug=1/.test(location.search)) {
+    window.__tbErrors = [];
+    window.addEventListener('error', function (e) { window.__tbErrors.push(String(e.message || e.error)); });
+    window.addEventListener('unhandledrejection', function (e) { window.__tbErrors.push('rejection: ' + String((e.reason && e.reason.message) || e.reason)); });
     window.__tb = {
       get state() { return state; },
       get fever() { return fever; },
