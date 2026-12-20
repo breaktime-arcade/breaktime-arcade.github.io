@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>쿵짝 떡방아 - 박자에 맞춰 절구를 탕! 1분 리듬게임 | 쉬는시간 오락실</title>
+<meta name="description" content="박자에 맞춰 화면을 탭하면 절구가 쿵! 황금 쌍떡은 짝짝 두 번, 뜨거운 돌은 피하고 15콤보 피버 타임! 96·120·144 BPM 세 가지 난이도, 한 판 1분짜리 무료 리듬게임.">
+<meta name="theme-color" content="#170b1e">
+<meta property="og:title" content="쿵짝 떡방아 - 박자에 맞춰 절구를 탕! 1분 리듬게임">
+<meta property="og:description" content="떡 떡! 황금 쌍떡은 짝짝 두 번, 뜨거운 돌은 피하고 15콤보 피버 타임! 설치 없이 브라우저에서 바로 하는 1분 리듬게임.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%A5%81%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="title">
+
+  <!-- ── 공통 버튼 (스킨 도크와 겹치지 않게 오른쪽 위) ───────── -->
+  <button id="btnSound" class="iconBtn" type="button" aria-label="소리 켜기/끄기" title="소리 켜기/끄기">🔊</button>
+  <button id="btnPause" class="iconBtn" type="button" aria-label="일시정지" title="일시정지">❚❚</button>
+
+  <!-- ── 타이틀 ───────────────────────────────────────────── -->
+  <section id="screenStart" class="screen show">
+    <div class="scene" aria-hidden="true">
+      <svg class="roofSvg" viewBox="0 0 1200 170" preserveAspectRatio="none"><path d="M0 0 H1200 V44 C1080 60 980 98 860 112 C720 128 600 128 470 118 C330 106 190 70 0 44 Z" fill="#1c0a27"/><path d="M0 44 C190 70 330 106 470 118 C600 128 720 128 860 112 C980 98 1080 60 1200 44" fill="none" stroke="#ffb347" stroke-width="4" opacity=".55"/></svg>
+      <div class="lanternRow"><i class="lantern l1"></i><i class="lantern l2"></i><i class="lantern l3"></i><i class="lantern l4"></i><i class="lantern l5"></i><i class="lantern l6"></i></div>
+      <i class="bokeh b1"></i><i class="bokeh b2"></i><i class="bokeh b3"></i><i class="bokeh b4"></i>
+      <div class="floor"></div>
+      <div class="stalls"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="titleCard">
+      <p class="kicker">쉬는시간 오락실 · 리듬</p>
+      <h1 class="logo"><span class="logoEmo">🥁</span> 쿵짝 <em>떡방아</em></h1>
+      <p class="lead">박자에 맞춰 절구를 <b>탕!</b> 떡을 완성하는 1분 리듬 게임</p>
+      <div class="diffRow" id="diffRow">
+        <button class="diffBtn easy" data-diff="easy" type="button">
+          <span class="dEmo">🌙</span>
+          <span class="dName">느긋한 장터</span>
+          <span class="dBpm">96 <small>BPM</small></span>
+          <span class="dBest" id="best-easy">기록 없음</span>
+        </button>
+        <button class="diffBtn normal" data-diff="normal" type="button">
+          <span class="dEmo">🎪</span>
+          <span class="dName">신나는 5일장</span>
+          <span class="dBpm">120 <small>BPM</small></span>
+          <span class="dBest" id="best-normal">기록 없음</span>
+        </button>
+        <button class="diffBtn hard" data-diff="hard" type="button">
+          <span class="dEmo">🔥</span>
+          <span class="dName">불타는 축제</span>
+          <span class="dBpm">144 <small>BPM</small></span>
+          <span class="dBest" id="best-hard">기록 없음</span>
+        </button>
+      </div>
+      <p class="ruleLine"><span>🍡 떡 = 탭 1번</span><span>✨ 황금 쌍떡 = 짝짝 2번</span><span>🪨 뜨거운 돌 = 피하기</span></p>
+      <p class="bestLine">최고 기록 <b id="startBest">아직 없음</b><span class="dot">·</span>PC <b>Space</b> / <b>Enter</b></p>
+    </div>
+  </section>
+
+  <!-- ── 플레이 ───────────────────────────────────────────── -->
+  <section id="screenPlay" class="screen hidden">
+    <div class="scene" aria-hidden="true">
+      <svg class="roofSvg" viewBox="0 0 1200 170" preserveAspectRatio="none"><path d="M0 0 H1200 V44 C1080 60 980 98 860 112 C720 128 600 128 470 118 C330 106 190 70 0 44 Z" fill="#1c0a27"/><path d="M0 44 C190 70 330 106 470 118 C600 128 720 128 860 112 C980 98 1080 60 1200 44" fill="none" stroke="#ffb347" stroke-width="4" opacity=".55"/></svg>
+      <div class="lanternRow"><i class="lantern l1"></i><i class="lantern l2"></i><i class="lantern l3"></i><i class="lantern l4"></i><i class="lantern l5"></i><i class="lantern l6"></i></div>
+      <i class="bokeh b1"></i><i class="bokeh b2"></i><i class="bokeh b3"></i><i class="bokeh b4"></i>
+      <div class="floor"></div>
+      <div class="stalls"><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <header id="hud">
+      <div class="hudLeft">
+        <span class="chip scoreChip">🥁 <b id="hudScore">0</b></span>
+        <span class="chip feverChip" id="hudFever">🔥 FEVER ×2</span>
+      </div>
+      <div class="hudRight">
+        <span class="chip" id="hudDiff">🎪 120 BPM</span>
+      </div>
+      <div class="hudProg"><i id="hudProg"></i></div>
+    </header>
+
+    <div class="stage" id="stage">
+      <div class="hitArea" id="hitArea">
+        <div class="targetRing" id="targetRing"></div>
+        <div class="ringLayer" id="ringLayer"></div>
+        <div class="mortarWrap">
+          <div class="tteokIcon" id="tteokIcon"></div>
+          <div class="mortar" id="mortar"></div>
+          <div class="pestle" id="pestle"></div>
+        </div>
+      </div>
+      <div class="feverBanner" id="feverBanner">🔥 FEVER TIME <b>×2</b></div>
+      <div class="judge" id="judge"></div>
+      <div class="combo" id="combo"><b id="comboNum">0</b><span>COMBO</span></div>
+      <div class="beatPips" id="beatPips" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="introCount" id="introCount"></div>
+      <div class="hintBottom" id="hintBottom">화면을 탭! · <b>Space</b> / <b>Enter</b></div>
+    </div>
+    <canvas id="fxCanvas" aria-hidden="true"></canvas>
+  </section>
+
+  <!-- ── 결과 ─────────────────────────────────────────────── -->
+  <section id="screenResult" class="screen hidden">
+    <div class="scene" aria-hidden="true">
+      <svg class="roofSvg" viewBox="0 0 1200 170" preserveAspectRatio="none"><path d="M0 0 H1200 V44 C1080 60 980 98 860 112 C720 128 600 128 470 118 C330 106 190 70 0 44 Z" fill="#1c0a27"/><path d="M0 44 C190 70 330 106 470 118 C600 128 720 128 860 112 C980 98 1080 60 1200 44" fill="none" stroke="#ffb347" stroke-width="4" opacity=".55"/></svg>
+      <div class="lanternRow"><i class="lantern l1"></i><i class="lantern l2"></i><i class="lantern l3"></i><i class="lantern l4"></i><i class="lantern l5"></i><i class="lantern l6"></i></div>
+      <i class="bokeh b1"></i><i class="bokeh b2"></i><i class="bokeh b3"></i><i class="bokeh b4"></i>
+      <div class="floor"></div>
+    </div>
+    <div class="resBox">
+      <div class="resTop">
+        <div class="gradeBadge" id="resGrade">S</div>
+        <div class="resMeta">
+          <p class="kicker" id="resKicker">신나는 5일장 · 120 BPM</p>
+          <div class="resTitle" id="resTitle">떡방아 장인</div>
+          <div class="resScoreLine"><b id="resScore">0</b><span>점</span></div>
+          <p class="newBest hidden" id="resNew">🏆 최고 기록을 세웠어요!</p>
+        </div>
+      </div>
+      <div class="statGrid">
+        <div class="stat"><span>정확도</span><b id="resAcc">0%</b></div>
+        <div class="stat"><span>최대 콤보</span><b id="resCombo">0</b></div>
+        <div class="stat"><span>PERFECT</span><b id="resPerfect">0</b></div>
+        <div class="stat"><span>GOOD</span><b id="resGood">0</b></div>
+        <div class="stat"><span>MISS</span><b id="resMiss">0</b></div>
+        <div class="stat"><span>돌 피격</span><b id="resStones">0</b></div>
+      </div>
+      <p class="resShare" id="resShare"></p>
+      <div class="btnRow resBtns">
+        <button id="btnCopy" class="btn primary" type="button">📋 결과 복사</button>
+        <button id="btnRetry" class="btn" type="button">🔁 다시 도전</button>
+        <button id="btnHome" class="btn" type="button">🎵 난이도 선택</button>
+      </div>
+      <p class="bestLine">최고 기록 <b id="resBest">0점</b></p>
+    </div>
+  </section>
+
+  <!-- ── 일시정지 ─────────────────────────────────────────── -->
+  <div id="pauseOverlay" class="overlay hidden">
+    <div class="overlayCard">
+      <p class="kicker">일시정지</p>
+      <h2>잠깐 쉬는 시간 ☕</h2>
+      <p>박자 감각을 데우고 다시 시작해요.</p>
+      <div class="btnRow">
+        <button id="btnResume" class="btn primary" type="button">▶ 계속하기</button>
+        <button id="btnQuit" class="btn" type="button">✕ 그만하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="game.js"></script>
+<script src="../common/arcade.js" defer></script>
+</body>
+</html>
