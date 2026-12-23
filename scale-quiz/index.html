@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>감각 저울 퀴즈 - 얼마나 크고, 얼마나 비쌀까? 7라운드 수치 추정 퀴즈 | 쉬는시간 오락실</title>
+<meta name="description" content="얼마나 크고, 얼마나 비쌀까? 슬라이더를 움직여 생활 물가·크기·높이·무게·거리·인구·시간·온도를 어림하는 7라운드 감각 퀴즈. 라운드마다 20초, 정확할수록 100점! 설치 없이 브라우저에서 바로.">
+<meta name="theme-color" content="#06141c">
+<meta property="og:title" content="감각 저울 퀴즈 - 얼마나 크고, 얼마나 비쌀까? 7라운드 수치 추정 퀴즈">
+<meta property="og:description" content="슬라이더를 움직여 정답을 어림해 보세요. 2배 차이면 50점, 정확할수록 100점! 7라운드 감각 테스트.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%E2%9A%96%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="start">
+  <!-- ── 배경 장식 ─────────────────────────────────────────── -->
+  <div class="bg" aria-hidden="true">
+    <i class="glow g1"></i><i class="glow g2"></i><i class="glow g3"></i>
+    <div class="grid"></div>
+    <div class="ticks" id="ticks"></div>
+    <div class="floatNums" id="floatNums"></div>
+  </div>
+
+  <!-- ── HUD ───────────────────────────────────────────────── -->
+  <header id="hud">
+    <div class="hudLeft">
+      <span class="chip scoreChip"><span class="ico">⚖️</span><b id="hudScore">0</b><small>점</small></span>
+    </div>
+    <div class="hudRight">
+      <span class="roundTag" id="hudRound">1 / 7</span>
+      <button id="btnSound" class="iconBtn" type="button" aria-label="소리 켜기/끄기" title="소리 켜기/끄기">🔊</button>
+    </div>
+  </header>
+
+  <!-- ── 타이틀 ────────────────────────────────────────────── -->
+  <section id="screenStart" class="screen show">
+    <div class="startBox">
+      <p class="kicker">쉬는시간 오락실 · 퀴즈</p>
+      <h1 class="logo"><span class="logoEmo">⚖️</span> 감각 <em>저울</em> 퀴즈</h1>
+      <p class="lead">얼마나 크고, 얼마나 비쌀까?<br><b>7라운드 · 20초 · 슬라이더로 어림하기</b></p>
+      <div class="ruleRow" aria-label="게임 규칙 요약">
+        <span class="ruleChip">📏 슬라이더로 어림</span>
+        <span class="ruleChip">⏱️ 라운드 20초</span>
+        <span class="ruleChip">🎯 최대 100점 × 7</span>
+      </div>
+      <div class="btnRow">
+        <button id="btnDaily" class="btn primary" type="button">📅 오늘의 챌린지</button>
+        <button id="btnFree" class="btn" type="button">🎲 자유 연습</button>
+      </div>
+      <p class="bestLine">📅 오늘의 최고 <b id="bestDaily">아직 없음</b><span class="dot">·</span>🎲 자유 최고 <b id="bestFree">아직 없음</b></p>
+      <p class="todayLine" id="todayLine">오늘의 챌린지 · 7문제</p>
+    </div>
+  </section>
+
+  <!-- ── 플레이 ────────────────────────────────────────────── -->
+  <section id="screenPlay" class="screen hidden">
+    <div class="playBox">
+      <div class="timerRow">
+        <span class="timerIco">⏱️</span>
+        <div class="timerTrack"><div id="timerBar"></div></div>
+        <span id="timerNum">20</span>
+      </div>
+
+      <div class="qCard">
+        <div class="qTop"><span class="qCat" id="qCat">💰 생활 물가</span><span class="qRound" id="qRound">라운드 1 / 7</span></div>
+        <h2 class="qText" id="qText">질문</h2>
+      </div>
+
+      <div class="guessArea">
+        <button id="btnMinus" class="stepBtn" type="button" aria-label="값 줄이기">−</button>
+        <div class="valueBox" aria-live="off"><span class="valueNum" id="guessValue">0</span><span class="valueUnit" id="guessUnit">원</span></div>
+        <button id="btnPlus" class="stepBtn" type="button" aria-label="값 늘리기">＋</button>
+      </div>
+
+      <div class="sliderWrap">
+        <span class="scaleEnd" id="scaleMin">1,000원</span>
+        <input id="slider" type="range" min="0" max="1000" step="5" value="500" aria-label="추측 값 슬라이더">
+        <span class="scaleEnd" id="scaleMax">10,000원</span>
+      </div>
+
+      <button id="btnConfirm" class="btn primary confirmBtn" type="button">✅ 이 값으로 확정!</button>
+    </div>
+  </section>
+
+  <!-- ── 정답 공개 (오버레이) ──────────────────────────────── -->
+  <div id="reveal" class="reveal hidden" role="dialog" aria-modal="true" aria-labelledby="rvScore">
+    <div class="revealCard">
+      <div class="rvHead">
+        <span class="rvEmoji" id="rvEmoji">🎯</span>
+        <span class="rvScore" id="rvScore">84점</span>
+        <span class="rvNote" id="rvNote">오차 15.6%</span>
+      </div>
+      <div class="rvCompare">
+        <div class="rvRow"><span>내 추측</span><b id="rvGuess">3,800원</b></div>
+        <div class="rvRow ans"><span>실제 정답</span><b id="rvAnswer">4,500원</b></div>
+      </div>
+      <div class="cmpWrap">
+        <div class="cmpBar">
+          <div class="cmpTrack"></div>
+          <i class="cmpMark ans" id="cmpAns"><span>정답</span></i>
+          <i class="cmpMark guess" id="cmpGuess"><span>나</span></i>
+        </div>
+        <div class="cmpEnds"><span id="cmpMin">1,000원</span><span id="cmpMax">10,000원</span></div>
+      </div>
+      <p class="rvExp" id="rvExp"></p>
+      <button id="btnNext" class="btn primary nextBtn" type="button">다음 라운드 →</button>
+    </div>
+  </div>
+
+  <!-- ── 결과 ──────────────────────────────────────────────── -->
+  <section id="screenResult" class="screen hidden">
+    <div class="resBox">
+      <p class="kicker" id="resKicker">오늘의 챌린지 완료</p>
+      <div class="resHead">
+        <div class="gradeBadge" id="resGrade">A</div>
+        <div class="resMeta">
+          <div class="resTitle" id="resTitle">📏 감각 달인</div>
+          <div class="resScore"><b id="resScore">0</b><span>/ 700점</span></div>
+        </div>
+      </div>
+      <p class="newBest hidden" id="resNew">🏆 최고 기록을 세웠어요!</p>
+      <div class="emojiRow" id="resEmoji" aria-label="라운드별 감각 등급"></div>
+      <div class="resList" id="resList"></div>
+      <div class="btnRow resBtns">
+        <button id="btnCopy" class="btn primary" type="button">📋 결과 복사</button>
+        <button id="btnRetry" class="btn" type="button">🔁 다시 도전</button>
+        <button id="btnHome" class="btn" type="button">🏠 모드 선택</button>
+      </div>
+      <p class="bestLine">최고 기록 <b id="resBest">0점</b></p>
+    </div>
+  </section>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="questions.js"></script>
+<script src="game.js"></script>
+<script src="../common/arcade.js" defer></script>
+</body>
+</html>
