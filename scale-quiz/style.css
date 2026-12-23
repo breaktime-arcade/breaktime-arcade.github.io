@@ -171,7 +171,7 @@ button { cursor: pointer; }
   display: flex; flex-direction: column; align-items: center;
   gap: clamp(4px, .55rem, 12px);
   text-align: center;
-  max-width: min(100%, 672px);
+  max-width: min(100%, 760px);
 }
 .kicker {
   margin: 0;
@@ -214,7 +214,7 @@ button { cursor: pointer; }
 
 /* ── 플레이 ─────────────────────────────────────────────── */
 .playBox {
-  width: 100%; max-width: min(100%, 760px);
+  width: 100%; max-width: min(100%, 920px);
   display: flex; flex-direction: column;
   gap: clamp(4px, .55rem, 10px);
 }
@@ -384,7 +384,7 @@ button { cursor: pointer; }
   animation: fadeIn .2s ease;
 }
 .revealCard {
-  width: 100%; max-width: min(100%, 600px);
+  width: 100%; max-width: min(100%, 680px);
   max-height: 100%;
   overflow-y: auto;
   display: flex; flex-direction: column;
@@ -454,7 +454,7 @@ button { cursor: pointer; }
 
 /* ── 결과 ───────────────────────────────────────────────── */
 .resBox {
-  width: 100%; max-width: min(100%, 720px);
+  width: 100%; max-width: min(100%, 820px);
   display: flex; flex-direction: column; align-items: center;
   gap: clamp(4px, .5rem, 10px);
   text-align: center;
