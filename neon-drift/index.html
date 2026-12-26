@@ -21,6 +21,12 @@
   <i id="vignette" aria-hidden="true"></i>
   <i id="flash" aria-hidden="true"></i>
 
+  <!-- ── 상단 고정 버튼(타이틀·결과에서도 소리 토글) ───────── -->
+  <div id="topBtns">
+    <button id="btnPause" type="button" aria-label="일시정지" title="일시정지">❚❚</button>
+    <button id="btnSound" type="button" aria-label="소리 켜기/끄기" title="소리 켜기/끄기">🔊</button>
+  </div>
+
   <!-- ── HUD ───────────────────────────────────────────────── -->
   <div id="hud" aria-hidden="true">
     <div class="hudTop">
@@ -29,10 +35,6 @@
         <span class="timeIco">⏱</span>
         <div class="timeTrack"><i id="timeBar"></i></div>
         <span id="timeNum">60.0</span>
-      </div>
-      <div class="hudBtns">
-        <button id="btnSound" type="button" aria-label="소리 켜기/끄기" title="소리 켜기/끄기">🔊</button>
-        <button id="btnPause" type="button" aria-label="일시정지" title="일시정지">❚❚</button>
       </div>
     </div>
     <div class="hudBottom left">

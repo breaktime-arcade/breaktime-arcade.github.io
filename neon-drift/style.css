@@ -81,10 +81,29 @@ button { font-family: inherit; cursor: pointer; }
 
 .hudTop {
   position: absolute;
-  top: .4rem; left: 0; right: .5rem;
+  top: .4rem; left: 0;
+  right: calc(.5rem + 2 * clamp(20px, 1.85rem, 30px) + .6rem);
   display: flex; align-items: center; gap: .4rem;
   padding-left: 86px;            /* arcade.js 전체화면·더보기 버튼 자리 */
 }
+
+#topBtns {
+  position: absolute; top: .4rem; right: .5rem;
+  z-index: 30; display: flex; gap: .25rem;
+}
+#topBtns button {
+  width: clamp(20px, 1.85rem, 30px);
+  height: clamp(20px, 1.85rem, 30px);
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .4);
+  background: rgba(9, 13, 40, .76);
+  color: #fff;
+  font-size: clamp(8.5px, .82rem, 13px);
+  line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+#topBtns button:active { transform: scale(.92); }
 
 .chip {
   display: inline-flex; align-items: center; gap: .18rem;
@@ -132,20 +151,6 @@ button { font-family: inherit; cursor: pointer; }
   text-shadow: 0 1px 4px rgba(0, 0, 0, .6);
 }
 
-.hudBtns { display: flex; gap: .25rem; flex: none; pointer-events: auto; }
-.hudBtns button {
-  width: clamp(20px, 1.85rem, 30px);
-  height: clamp(20px, 1.85rem, 30px);
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, .4);
-  background: rgba(9, 13, 40, .76);
-  color: #fff;
-  font-size: clamp(8.5px, .82rem, 13px);
-  line-height: 1;
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.hudBtns button:active { transform: scale(.92); }
 #btnPause { display: none; font-size: clamp(7px, .68rem, 11px); letter-spacing: -.08em; }
 .state-play #btnPause { display: inline-flex; }
 
@@ -487,10 +492,11 @@ button { font-family: inherit; cursor: pointer; }
 .tiny .statGrid div { padding: 1px 3px; }
 .tiny .resBtns { margin: .12rem 0 .05rem; }
 .tiny .pauseTitle { margin: .05rem 0 .1rem; }
-.tiny .hudTop { top: 3px; right: 4px; gap: 4px; padding-left: 84px; }
+.tiny .hudTop { top: 3px; right: 50px; gap: 4px; padding-left: 84px; }
 .tiny .hudBottom.left { left: 5px; bottom: 3px; }
 .tiny .hudBottom.right { right: 5px; bottom: 3px; }
-.tiny .hudBtns button { width: 19px; height: 19px; }
+.tiny #topBtns { top: 3px; right: 4px; gap: 3px; }
+.tiny #topBtns button { width: 19px; height: 19px; }
 .tiny .chip { padding: 1px 6px; }
 .tiny #screenStart { padding: 3px; }
 .tiny #screenResult { padding: 3px; }
