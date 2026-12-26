@@ -619,6 +619,7 @@
   }
 
   /* ── FX ──────────────────────────────────────────────────── */
+  function carBaseY() { return (isTouch && (state === 'play' || state === 'countdown' || state === 'paused')) ? 466 : 497; }
   function floater(x, y, text, color, size) {
     floaters.push({ x: x, y: y, text: text, color: color || '#fff', size: size || 26, life: 1.15, max: 1.15 });
     if (floaters.length > 12) floaters.shift();
@@ -630,7 +631,7 @@
     for (var i = 0; i < n; i++) {
       var side = steer >= 0 ? -1 : 1;
       particles.push({
-        kind: 'smoke', x: 480 + side * (58 + Math.random() * 26), y: 494 + Math.random() * 6,
+        kind: 'smoke', x: 480 + side * (58 + Math.random() * 26), y: carBaseY() - 3 + Math.random() * 6,
         vx: side * (20 + Math.random() * 60) - steer * 20, vy: -10 - Math.random() * 30,
         life: 0.45 + Math.random() * 0.45, max: 0.9, size: 10 + Math.random() * 16,
         col: steer >= 0 ? '190,230,255' : '255,200,230'
@@ -658,7 +659,7 @@
   }
   function emitOffroad(dt) {
     if (Math.random() < dt * 30 && particles.length < 200) {
-      particles.push({ kind: 'spark', x: 480 + (playerX > 0 ? 78 : -78), y: 496, vx: (Math.random() - 0.5) * 120, vy: -30 - Math.random() * 60, life: 0.25, max: 0.3, size: 1.5 + Math.random() * 1.5, col: '255,209,102' });
+      particles.push({ kind: 'spark', x: 480 + (playerX > 0 ? 78 : -78), y: carBaseY() - 1, vx: (Math.random() - 0.5) * 120, vy: -30 - Math.random() * 60, life: 0.25, max: 0.3, size: 1.5 + Math.random() * 1.5, col: '255,209,102' });
     }
   }
   function updateFx(dt) {
@@ -698,7 +699,7 @@
     shake = 16; flash = 0.22;
     drifting = false; driftTime = 0;
     Sfx.play('crash');
-    emitSparks(480, 478, 26);
+    emitSparks(480, carBaseY() - 19, 26);
     floater(480, 404, '쿵! 콤보 리셋', '#ff6b7d', 30);
   }
   function hitWall() {
@@ -708,7 +709,7 @@
       speedPct = 0.55; combo = 0; shake = 11;
       Sfx.play('crash');
       floater(480, 410, '가드레일!', '#ffd166', 26);
-      emitSparks(480 + (playerX > 0 ? 76 : -76), 484, 14);
+      emitSparks(480 + (playerX > 0 ? 76 : -76), carBaseY() - 13, 14);
     }
   }
   function endDrift() {
@@ -724,7 +725,7 @@
     boostCount++;
     Sfx.play('tier' + tier);
     floater(480 + (Math.random() * 70 - 35), 356, '드리프트 Lv.' + tier + ' +' + comma(bonus), tier === 3 ? '#ffd166' : tier === 2 ? '#ffb45c' : '#5ff3ff', tier === 3 ? 31 : 27);
-    emitBurst(480, 488, tier);
+    emitBurst(480, carBaseY() - 9, tier);
     driftFlash = 0.45; driftFlashTier = tier;
   }
   function doNearMiss(c, mult) {
@@ -736,7 +737,7 @@
     boostCount++;
     Sfx.play('near');
     floater(480 + clamp((c.x - playerX) * 150, -150, 150), 384, '아슬아슬! +' + comma(bonus), '#9ff7ff', 26);
-    emitBurst(480, 484, 1);
+    emitBurst(480, carBaseY() - 13, 1);
     flash = Math.max(flash, 0.05);
   }
 
@@ -1162,7 +1163,7 @@
     if (state === 'paused') tilt = 0;
 
     ctx.save();
-    ctx.translate(cx, 497);
+    ctx.translate(cx, carBaseY());
     // 그림자
     ctx.fillStyle = 'rgba(0,0,0,.55)';
     ctx.beginPath(); ctx.ellipse(0, 4, 96, 15, 0, 0, 6.283); ctx.fill();
