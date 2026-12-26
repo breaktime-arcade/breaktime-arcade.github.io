@@ -26,7 +26,8 @@
   var DW = 960, DH = 540, HORIZON = 232;
   var FOCAL0 = 560, CAM_H = 0.085, SEG = 0.06, RW = 1.0;
   var Z_RATE = 2.4;          // speedPct 1.0 일 때 초당 z 진행
-  var MPS = 80;              // speedPct 1.0 일 때 초당 미터 (288 km/h)
+  var MPS = 80;              // speedPct 1.0 일 때 초당 미터
+  var KMH_SCALE = 280;       // 속도 표시(km/h) = speedPct × 280
   var DURATION = 60;         // 한 판 60초
   var SEG_MAX = 3600;
   var LANES = [-0.66, 0, 0.66];
@@ -783,7 +784,7 @@
     z += speedPct * Z_RATE * dt;
     meters += speedPct * MPS * dt;
     score += speedPct * MPS * dt;         // 주행 1점/m
-    if (speedPct * 300 > maxKmh) maxKmh = speedPct * 300;
+    if (speedPct * KMH_SCALE > maxKmh) maxKmh = speedPct * KMH_SCALE;
 
     // 교통 차량
     var mult = comboMult();
@@ -1055,34 +1056,55 @@
 
   function drawTrafficCar(c) {
     var p = pointAt(c.z, c.x);
-    if (p.d < 0.16 || p.d > 8.5) return;
-    var w = Math.max(5, p.sc * 0.40), h = w * 0.64;
+    if (p.d < 0.30 || p.d > 8.5) return;
+    var fade = p.d < 0.55 ? clamp((p.d - 0.30) / 0.25, 0, 1) : 1;
+    ctx.save();
+    ctx.globalAlpha = fade;
+    var w = Math.max(5, p.sc * 0.36), h = w * 0.66;
     var x = p.x, y = p.y;
-    ctx.fillStyle = 'rgba(0,0,0,.45)';
-    ctx.beginPath(); ctx.ellipse(x, y - h * 0.01, w * 0.56, h * 0.11, 0, 0, 6.283); ctx.fill();
-    // 차체
+    // 그림자·바퀴
+    ctx.fillStyle = 'rgba(0,0,0,.5)';
+    ctx.beginPath(); ctx.ellipse(x, y, w * 0.56, h * 0.10, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#05070f';
+    roundRect(x - w * 0.52, y - h * 0.30, w * 0.12, h * 0.30, w * 0.03); ctx.fill();
+    roundRect(x + w * 0.40, y - h * 0.30, w * 0.12, h * 0.30, w * 0.03); ctx.fill();
+    // 차체 (뒤에서 본 사다리꼴)
     ctx.fillStyle = TRAFFIC_COLORS[c.color];
-    roundRect(x - w / 2, y - h * 0.86, w, h * 0.84, w * 0.13); ctx.fill();
-    // 지붕·뒷유리
-    ctx.fillStyle = 'rgba(8,13,36,.92)';
-    roundRect(x - w * 0.31, y - h * 1.03, w * 0.62, h * 0.44, w * 0.1); ctx.fill();
-    // 트렁크 라인
+    ctx.beginPath();
+    ctx.moveTo(x - w * 0.50, y - h * 0.10);
+    ctx.lineTo(x - w * 0.49, y - h * 0.60);
+    ctx.lineTo(x - w * 0.36, y - h * 0.78);
+    ctx.lineTo(x - w * 0.28, y - h * 1.04);
+    ctx.lineTo(x + w * 0.28, y - h * 1.04);
+    ctx.lineTo(x + w * 0.36, y - h * 0.78);
+    ctx.lineTo(x + w * 0.49, y - h * 0.60);
+    ctx.lineTo(x + w * 0.50, y - h * 0.10);
+    ctx.closePath(); ctx.fill();
+    // 하단 그늘
     ctx.fillStyle = 'rgba(0,0,0,.22)';
-    ctx.fillRect(x - w * 0.44, y - h * 0.36, w * 0.88, Math.max(1, h * 0.035));
-    // 미등 글로우
-    var lg = w * 0.55;
-    ctx.globalAlpha = 0.85;
-    ctx.drawImage(glowRed, x - w * 0.34 - lg / 2, y - h * 0.50 - lg / 2, lg, lg);
-    ctx.drawImage(glowRed, x + w * 0.34 - lg / 2, y - h * 0.50 - lg / 2, lg, lg);
-    ctx.globalAlpha = 1;
+    ctx.fillRect(x - w * 0.49, y - h * 0.30, w * 0.98, h * 0.20);
+    // 뒷유리
+    ctx.fillStyle = 'rgba(8,13,36,.92)';
+    ctx.beginPath();
+    ctx.moveTo(x - w * 0.25, y - h * 0.98); ctx.lineTo(x + w * 0.25, y - h * 0.98);
+    ctx.lineTo(x + w * 0.30, y - h * 0.70); ctx.lineTo(x - w * 0.30, y - h * 0.70);
+    ctx.closePath(); ctx.fill();
+    // 미등
     ctx.fillStyle = '#ff3b48';
-    roundRect(x - w * 0.44, y - h * 0.56, w * 0.22, h * 0.12, w * 0.03); ctx.fill();
-    roundRect(x + w * 0.22, y - h * 0.56, w * 0.22, h * 0.12, w * 0.03); ctx.fill();
+    roundRect(x - w * 0.42, y - h * 0.57, w * 0.24, h * 0.11, w * 0.03); ctx.fill();
+    roundRect(x + w * 0.18, y - h * 0.57, w * 0.24, h * 0.11, w * 0.03); ctx.fill();
+    // 미등 글로우 (작게)
+    var lg = w * 0.34;
+    ctx.globalAlpha = fade * 0.72;
+    ctx.drawImage(glowRed, x - w * 0.30 - lg / 2, y - h * 0.51 - lg / 2, lg, lg);
+    ctx.drawImage(glowRed, x + w * 0.30 - lg / 2, y - h * 0.51 - lg / 2, lg, lg);
+    ctx.globalAlpha = fade;
     // 번호판·범퍼
-    ctx.fillStyle = 'rgba(230,240,255,.55)';
-    ctx.fillRect(x - w * 0.10, y - h * 0.26, w * 0.20, h * 0.08);
-    ctx.fillStyle = 'rgba(0,0,0,.4)';
-    ctx.fillRect(x - w * 0.47, y - h * 0.12, w * 0.94, h * 0.1);
+    ctx.fillStyle = 'rgba(235,242,255,.78)';
+    ctx.fillRect(x - w * 0.10, y - h * 0.31, w * 0.20, h * 0.075);
+    ctx.fillStyle = 'rgba(0,0,0,.38)';
+    ctx.fillRect(x - w * 0.50, y - h * 0.14, w, h * 0.10);
+    ctx.restore();
   }
 
   function ghostAt(t) {
@@ -1100,10 +1122,10 @@
     var g = ghostAt(elapsed);
     if (!g) return;
     var dz = (g.m - meters) * (Z_RATE / MPS);
-    if (dz < 0.24 || dz > 5.5) return;
+    if (dz < 0.30 || dz > 5.5) return;
     var p = pointAt(z + dz, g.x);
-    if (p.d < 0.24) return;
-    var w = p.sc * 0.40, h = w * 0.64;
+    if (p.d < 0.30) return;
+    var w = p.sc * 0.36, h = w * 0.66;
     ctx.save();
     ctx.globalAlpha = 0.42;
     var gs = w * 1.7;
@@ -1282,6 +1304,13 @@
     drawSky();
     drawRoad();
 
+    // 근경 어둡게(깊이감·HUD 가독성)
+    var fg = ctx.createLinearGradient(0, 330, 0, DH);
+    fg.addColorStop(0, 'rgba(3,4,14,0)');
+    fg.addColorStop(1, 'rgba(3,4,14,.55)');
+    ctx.fillStyle = fg;
+    ctx.fillRect(0, 330, DW, DH - 330);
+
     // 교통 차량 (먼 곳부터)
     if (state !== 'title') {
       for (var i = traffic.length - 1; i >= 0; i--) {
@@ -1331,7 +1360,7 @@
     if (hudCache.tw !== tw) { hudCache.tw = tw; el.timeBar.style.width = tw; }
     var dg = tl <= 10;
     if (hudCache.dg !== dg) { hudCache.dg = dg; el.timeBar.classList.toggle('danger', dg); }
-    setText(el.speed, 'speed', String(Math.round(speedPct * 300)));
+    setText(el.speed, 'speed', String(Math.round(speedPct * KMH_SCALE)));
     var ct = combo >= 1 ? ('콤보 ' + combo + ' · ×' + comboMult().toFixed(1)) : '';
     setText(el.combo, 'combo', ct);
     var tier = 0;
@@ -1548,7 +1577,7 @@
         return {
           state: state, mode: mode, timeLeft: +timeLeft.toFixed(2), elapsed: +elapsed.toFixed(2),
           score: Math.floor(score), meters: Math.round(meters), speedPct: +speedPct.toFixed(3),
-          kmh: Math.round(speedPct * 300), playerX: +playerX.toFixed(3), combo: combo, mult: +comboMult().toFixed(2),
+          kmh: Math.round(speedPct * KMH_SCALE), playerX: +playerX.toFixed(3), combo: combo, mult: +comboMult().toFixed(2),
           maxCombo: maxCombo, nearMiss: nearMissCount, drifts: driftCount, boosts: boostCount,
           drifting: drifting, driftTime: +driftTime.toFixed(2), boostTime: +boostTime.toFixed(2),
           maxKmh: Math.round(maxKmh), ghost: !!(ghost && ghost.length), ghostSamples: ghostSamples.length,
@@ -1565,6 +1594,16 @@
       bot: function (v) { botOn = !!v; },
       setTime: function (s) { timeLeft = s; },
       collide: function () { collide(); },
+      nearTest: function () {
+        for (var i = 0; i < traffic.length; i++) {
+          var c = traffic[i];
+          if (!c.passed && c.z > z + 0.35 && c.z < z + 1.8) {
+            playerX = clamp(c.x + 0.40, -0.95, 0.95);
+            return +(c.z - z).toFixed(2);
+          }
+        }
+        return -1;
+      },
       loc: function () { return location.href; }
     };
   }
