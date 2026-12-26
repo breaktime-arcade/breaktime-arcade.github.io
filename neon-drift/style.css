@@ -244,8 +244,15 @@ button { font-family: inherit; cursor: pointer; }
 .tbtn.down, .tbtn:active { background: rgba(95, 243, 255, .35); transform: scale(.95); }
 .tbtn.drift.down, .tbtn.drift:active { background: rgba(255, 79, 154, .42); }
 
-.app-touch .hudBottom { top: 2.8rem; bottom: auto; }
-.app-touch .speedBox b { font-size: clamp(14px, 1.75rem, 30px); }
+/* 터치 모드 HUD 배치: 속도는 하단 가운데(스티어·드리프트 버튼 사이), 게이지는 오른쪽 위(독·버튼 아래) */
+#app.app-touch .hudBottom.left {
+  top: auto; bottom: .3rem; left: 50%;
+  transform: translateX(-50%);
+  align-items: center; text-align: center;
+  flex-direction: column-reverse; gap: .05rem;
+}
+#app.app-touch .hudBottom.right { top: clamp(24px, 2.7rem, 46px); bottom: auto; right: .45rem; }
+#app.app-touch .speedBox b { font-size: clamp(13px, 1.7rem, 28px); }
 
 /* ── 카운트다운 ──────────────────────────────────────────── */
 #countMsg {
