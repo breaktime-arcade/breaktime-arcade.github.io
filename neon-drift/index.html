@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>한강 네온 드리프트 - 1분 야간 드리프트 레이싱 | 쉬는시간 오락실</title>
+<meta name="description" content="1분 동안 한강 야간 도로를 질주! 코너에서 드리프트로 미끄러져 부스트를 터뜨리고, 차 사이를 아슬아슬하게 추월해 콤보를 쌓으세요. 내 최고 기록 고스트와 다시 달리는 무료 웹 레이싱.">
+<meta name="theme-color" content="#070a24">
+<meta property="og:title" content="한강 네온 드리프트 - 1분 야간 드리프트 레이싱">
+<meta property="og:description" content="드리프트로 코너를 미끄러지고 아슬아슬 추월로 부스트! 60초 타임어택 레이싱, 내 최고 기록 고스트와 재대결.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8F%8E%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="state-title">
+  <canvas id="game" aria-label="한강 네온 드리프트 게임 화면"></canvas>
+  <i id="vignette" aria-hidden="true"></i>
+  <i id="flash" aria-hidden="true"></i>
+
+  <!-- ── HUD ───────────────────────────────────────────────── -->
+  <div id="hud" aria-hidden="true">
+    <div class="hudTop">
+      <div class="chip scoreChip"><span>🏁</span><b id="hScore">0</b><small>점</small></div>
+      <div class="timeBox">
+        <span class="timeIco">⏱</span>
+        <div class="timeTrack"><i id="timeBar"></i></div>
+        <span id="timeNum">60.0</span>
+      </div>
+      <div class="hudBtns">
+        <button id="btnSound" type="button" aria-label="소리 켜기/끄기" title="소리 켜기/끄기">🔊</button>
+        <button id="btnPause" type="button" aria-label="일시정지" title="일시정지">❚❚</button>
+      </div>
+    </div>
+    <div class="hudBottom left">
+      <div class="speedBox"><b id="hSpeed">0</b><small>km/h</small></div>
+      <div class="comboTag" id="hCombo"></div>
+    </div>
+    <div class="hudBottom right">
+      <div class="driftBox">
+        <span class="driftLabel">드리프트</span>
+        <div class="pips" id="hPips"><i></i><i></i><i></i></div>
+      </div>
+      <div class="boostBox"><span>부스트</span><div class="boostTrack"><i id="hBoost"></i></div></div>
+      <div class="ghostTag" id="hGhost"></div>
+    </div>
+  </div>
+
+  <!-- ── 터치 조작 ─────────────────────────────────────────── -->
+  <div id="touch">
+    <div class="steerGroup">
+      <button id="tLeft" class="tbtn steer" type="button" aria-label="왼쪽으로">◀</button>
+      <button id="tRight" class="tbtn steer" type="button" aria-label="오른쪽으로">▶</button>
+    </div>
+    <button id="tDrift" class="tbtn drift" type="button" aria-label="드리프트">DRIFT</button>
+  </div>
+
+  <!-- ── 카운트다운 ────────────────────────────────────────── -->
+  <div id="countMsg" class="hidden" aria-live="off">3</div>
+
+  <!-- ── 타이틀 ────────────────────────────────────────────── -->
+  <section id="screenStart" class="screen show">
+    <div class="startCard">
+      <p class="kicker">쉬는시간 오락실 · 레이싱</p>
+      <h1 class="logo"><span class="logoEmo">🌃</span> 한강 <em>네온 드리프트</em></h1>
+      <p class="lead">1분! 코너를 미끄러지며 <b>드리프트</b>, 차 사이 <b>아슬아슬 추월</b>로 부스트!</p>
+      <div class="chips">
+        <span>⏱ 60초 타임어택</span><span>💨 드리프트 부스트</span><span>👻 내 기록 고스트</span>
+      </div>
+      <div class="btnRow">
+        <button id="btnDaily" class="btn primary" type="button">📅 오늘의 코스</button>
+        <button id="btnFree" class="btn" type="button">🎲 자유 질주</button>
+      </div>
+      <p class="bestLine">📅 오늘 최고 <b id="bestDaily">아직 없음</b><span class="dot">·</span>🎲 자유 최고 <b id="bestFree">아직 없음</b></p>
+      <p class="keysLine">PC: <b>← →</b> / <b>A·D</b> 조향 · <b>Space</b> 드리프트 · <b>Esc</b> 일시정지<br>모바일: 화면 <b>좌·우 탭</b>으로 조향, <b>DRIFT</b>를 누르고 있으면 드리프트</p>
+    </div>
+  </section>
+
+  <!-- ── 일시정지 ──────────────────────────────────────────── -->
+  <section id="screenPause" class="screen hidden">
+    <div class="pauseCard">
+      <p class="kicker">일시정지</p>
+      <h2 class="pauseTitle">잠깐 숨 고르기 🌙</h2>
+      <div class="btnRow">
+        <button id="btnResume" class="btn primary" type="button">▶ 계속하기</button>
+        <button id="btnRestart" class="btn" type="button">🔁 다시 도전</button>
+        <button id="btnQuit" class="btn" type="button">🏠 코스 선택</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 결과 ──────────────────────────────────────────────── -->
+  <section id="screenResult" class="screen hidden">
+    <div class="resCard">
+      <p class="kicker" id="resMode">📅 오늘의 코스 완주</p>
+      <div class="resHead">
+        <div class="gradeBadge" id="resGrade">A</div>
+        <div class="resMeta">
+          <div class="resTitle" id="resTitle">🔥 드리프트 고수</div>
+          <div class="resScore"><b id="resScore">0</b><span>점</span></div>
+        </div>
+        <div class="newBest hidden" id="resNew">🏆 신기록!</div>
+      </div>
+      <div class="statGrid">
+        <div><span>주행 거리</span><b id="resDist">0 m</b></div>
+        <div><span>최고 속도</span><b id="resSpeed">0 km/h</b></div>
+        <div><span>최대 콤보</span><b id="resCombo">0</b></div>
+        <div><span>드리프트</span><b id="resDrift">0회</b></div>
+        <div><span>아슬아슬 추월</span><b id="resNear">0회</b></div>
+        <div><span>부스트</span><b id="resBoost">0회</b></div>
+      </div>
+      <div class="btnRow resBtns">
+        <button id="btnCopy" class="btn primary" type="button">📋 결과 복사</button>
+        <button id="btnRetry" class="btn" type="button">🔁 다시 도전</button>
+        <button id="btnHome" class="btn" type="button">🏠 코스 선택</button>
+      </div>
+      <p class="bestLine">이 코스 최고 <b id="resBest">0점</b></p>
+    </div>
+  </section>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="game.js"></script>
+<script src="../common/arcade.js" defer></script>
+</body>
+</html>

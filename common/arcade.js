@@ -40,7 +40,8 @@
     'rumble-front': 'entry/rumble-front',
     'rare-pick-quiz': 'entry/rare-pick-quiz',
     'tteok-beat': 'entry/tteok-beat',
-    'scale-quiz': 'entry/scale-quiz'
+    'scale-quiz': 'entry/scale-quiz',
+    'neon-drift': 'entry/neon-drift'
   };
 
   // 4) 백그라운드 소리 정지 ----------------------------------------------
