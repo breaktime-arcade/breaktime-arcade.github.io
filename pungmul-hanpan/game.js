@@ -628,7 +628,7 @@
   var beatDur = 0.5, stepDur = 0.25, songStart = 0, songEndTime = 0, songDur = 1;
   var stats = null, fever = false;
   var lastBeat = -99, lastConfetti = 0;
-  var musicTimer = null, toastTimer = null;
+  var musicTimer = null, toastTimer = null, feverBannerTimer = null;
   var shareText = '';
   var debugAuto = false;
 
@@ -772,11 +772,17 @@
     fever = v;
     app.classList.toggle('fever', fever);
     comboEl.classList.toggle('fever', fever);
+    clearTimeout(feverBannerTimer);
     if (fever) {
       if (stats) stats.fevers++;
       AU.sfx('fever');
       confetti(26);
       lastConfetti = performance.now() / 1000;
+      // 배너는 진입할 때만 잠깐 (노트를 가리지 않게)
+      feverBanner.classList.add('show');
+      feverBannerTimer = setTimeout(function () { feverBanner.classList.remove('show'); }, 2400);
+    } else {
+      feverBanner.classList.remove('show');
     }
   }
 
@@ -868,6 +874,7 @@
     judge.className = 'judge';
     comboEl.className = 'combo'; comboNum.textContent = '0';
     introCount.className = 'introCount'; introCount.textContent = '';
+    clearTimeout(feverBannerTimer); feverBanner.classList.remove('show');
     app.classList.remove('fever');
 
     var c = AU.getCtx();

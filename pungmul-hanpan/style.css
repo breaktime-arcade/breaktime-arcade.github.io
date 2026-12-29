@@ -267,7 +267,7 @@ button { font-family: inherit; cursor: pointer; }
   opacity: 0; transition: opacity .2s;
   text-shadow: 0 0 .6rem rgba(255, 209, 102, .8);
 }
-#app.fever .feverBanner { opacity: 1; animation: bannerPulse .45s ease-in-out infinite alternate; }
+.feverBanner.show { opacity: 1; animation: bannerPulse .45s ease-in-out infinite alternate; }
 @keyframes bannerPulse { from { transform: translate(-50%, -50%) scale(.96); } to { transform: translate(-50%, -50%) scale(1.06); } }
 
 .introCount {
