@@ -187,7 +187,7 @@
     LAY.noteW = LAY.laneW * 0.80;
     LAY.noteH = Math.min(LAY.laneW * 0.60, VH * 0.105);
     LAY.padH = Math.min(VH * 0.165, LAY.laneW * 1.05, VH - LAY.hitY - VH * 0.04);
-    LAY.lanternX = VW < 520 ? [0.205, 0.275, 0.725, 0.795] : [0.06, 0.115, 0.885, 0.94];
+    LAY.lanternX = VW < 520 ? [0.245, 0.755] : [0.06, 0.115, 0.885, 0.94];
   }
 
   function fit() {
@@ -847,6 +847,10 @@
   }
 
   /* ── 게임 시작 / 일시정지 / 종료 ───────────────────────── */
+  function diffChipText(d) {
+    return window.innerWidth < 520 ? (d.emoji + ' ' + d.bpm + ' BPM') : (d.emoji + ' ' + d.name + ' · ' + d.bpm + ' BPM');
+  }
+
   function startGame(diffId) {
     var d = DIFFS[diffId];
     if (!d) return;
@@ -875,7 +879,7 @@
 
     hudScore.textContent = '0';
     hudProg.style.width = '0%';
-    hudDiff.textContent = d.emoji + ' ' + d.name + ' · ' + d.bpm + ' BPM';
+    hudDiff.textContent = diffChipText(d);
 
     pauseOverlay.classList.add('hidden');
     app.className = 'playing';
@@ -1153,7 +1157,7 @@
         var da = chart.byLane[dl], dp = chart.lp[dl];
         while (dp < da.length && da[dp].state !== 'pending') dp++;
         chart.lp[dl] = dp;
-        if (dp < da.length && Math.abs(da[dp].time - now) <= 0.03) {
+        if (dp < da.length && da[dp].time - now <= 0.025) {
           judgeNote(da[dp], now, dl);
           chart.lp[dl] = dp + 1;
         }
@@ -1266,7 +1270,10 @@
   btnRetry.addEventListener('click', function () { if (diff) startGame(diff.id); });
   btnHome.addEventListener('click', function () { quitToTitle(); });
 
-  window.addEventListener('resize', function () { fit(); layout(); });
+  window.addEventListener('resize', function () {
+    fit(); layout();
+    if (diff) hudDiff.textContent = diffChipText(diff);
+  });
 
   /* ── 테스트용(주소에 ?pmdebug=1 이 있을 때만) ───────────── */
   if (/[?&]pmdebug=1/.test(location.search)) {
