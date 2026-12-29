@@ -41,7 +41,8 @@
     'rare-pick-quiz': 'entry/rare-pick-quiz',
     'tteok-beat': 'entry/tteok-beat',
     'scale-quiz': 'entry/scale-quiz',
-    'neon-drift': 'entry/neon-drift'
+    'neon-drift': 'entry/neon-drift',
+    'pungmul-hanpan': 'entry/pungmul-hanpan'
   };
 
   // 4) 백그라운드 소리 정지 ----------------------------------------------
