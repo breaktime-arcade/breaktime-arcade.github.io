@@ -70,7 +70,7 @@ button { font-family: inherit; cursor: pointer; }
 .timeline {
   position: absolute; left: 0; right: 0; top: 50%; height: 2px;
   background: linear-gradient(90deg, transparent, rgba(255, 209, 102, .28) 18%, rgba(255, 209, 102, .28) 82%, transparent);
-  opacity: .8;
+  opacity: .55;
 }
 .timeline i {
   position: absolute; top: 50%; width: .5rem; height: .5rem; border-radius: 50%;
@@ -112,6 +112,7 @@ button { font-family: inherit; cursor: pointer; }
   min-height: 44px;
 }
 .hudLeft, .hudRight { display: flex; align-items: center; gap: .4rem; }
+.hudRight { margin-left: auto; }
 .chipScore {
   display: inline-flex; align-items: center; gap: .25rem;
   background: var(--glass); border: 1px solid var(--line);
@@ -509,8 +510,14 @@ button { font-family: inherit; cursor: pointer; }
 .resList {
   width: 100%;
   display: flex; flex-direction: column; gap: 2px;
-  max-height: 30vh; overflow-y: auto;
+  max-height: 34vh; overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(140, 160, 255, .45) transparent;
+  padding-right: 2px;
 }
+.resList::-webkit-scrollbar { width: 6px; }
+.resList::-webkit-scrollbar-thumb { background: rgba(140, 160, 255, .42); border-radius: 999px; }
+.resList::-webkit-scrollbar-track { background: transparent; }
 .resRow {
   display: flex; align-items: center; gap: .4em;
   background: rgba(14, 21, 52, .62);

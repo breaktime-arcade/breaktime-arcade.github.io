@@ -28,6 +28,14 @@
   var KEYS = { bestDaily: 'wf_best_daily', bestFree: 'wf_best_free', sound: 'wf_sound' };
   var SHARE_URL = 'https://smile-willow.tistory.com/entry/which-first';
 
+  window.__wfErrors = [];
+  window.addEventListener('error', function (e) {
+    try { window.__wfErrors.push(String((e && e.message) || e)); } catch (x) {}
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    try { window.__wfErrors.push('rejection: ' + String((e && e.reason) || e)); } catch (x) {}
+  });
+
   var $ = function (id) { return document.getElementById(id); };
   var app = $('app');
   var screens = { start: $('screenStart'), play: $('screenPlay'), result: $('screenResult') };
